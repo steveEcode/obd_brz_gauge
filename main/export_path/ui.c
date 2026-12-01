@@ -9,6 +9,7 @@
 #include "ui_ext.h"
 #include "ui_bluetooth.h"
 #include "ui_tpms.h"
+#include "app_obd_dsp/tpms_theme_source.h"
 #include "ui_disp_item.h"
 #include "ui_metric_layout.h"
 #include "ui_theme.h"
@@ -549,7 +550,10 @@ void my_timerMain(lv_timer_t * timer)
         if (!theme_page_data_demand(scr, &local_demand)) local_demand = last_local_demand;
         obd_demand_mask = local_demand.obd | (uint16_t)(1u << SIG_OBD_RPM);
     }
-    if (scr == ui_ScreenPageTPMS) local_demand.tpms = 0x0f;
+    if (scr == ui_ScreenPageTPMS) {
+        local_demand.tpms = 0x0f;
+        local_demand.veh |= tpms_source_vehicle_demand(local_demand.tpms);
+    }
     local_demand.obd = obd_demand_mask;
     // Advertise this unit's page demand. A master separately unions fresh
     // masks received from slaves before asking the OBD worker for a snapshot.

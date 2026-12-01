@@ -18,4 +18,8 @@ typedef struct {
     bool bound, received, fresh;
     uint32_t age_ms;
     tpms_scan_result_t sample;
+    /* Presentation-only metadata. Never serialized into the BLE/ESP-NOW frame;
+     * zero initialization preserves the original complete BLE sample contract. */
+    bool from_pid;
+    bool temperature_missing;
 } tpms_wheel_data_t;

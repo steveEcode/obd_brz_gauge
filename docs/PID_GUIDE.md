@@ -14,6 +14,39 @@
 公式编辑或响应字节数修改时会同步生成并校验固件使用的 `rpn`。导入配置保留原调度；继承项修改时写入完整定义，“导入标准 OBD2 数据”仅补缺，不覆盖自定义或关闭项。
 厂商原始帧、CAN 位、LUT 与回退来源通过高级模式编辑，基础操作保留其完整字段。此标准列表对应当前固件内置数据，不是全部 SAE PID。
 
+## 胎压 PID 与蓝牙优先级
+
+在车型 `signals` 中使用以下固定 ID，默认胎压页和 `tpms.*` 主题绑定会自动读取，无需修改固件或新增标准 `obd.*` 槽位。每轮必须定义压力信号，温度可选；仅定义温度不会启用该轮 PID 模式。
+
+| Wheel | Pressure signal (Pa) | Optional temperature signal (C) |
+|-------|----------------------|---------------------------------|
+| FL | `veh.tpms_fl_pressure_pa` | `veh.tpms_fl_temperature_c` |
+| FR | `veh.tpms_fr_pressure_pa` | `veh.tpms_fr_temperature_c` |
+| RL | `veh.tpms_rl_pressure_pa` | `veh.tpms_rl_temperature_c` |
+| RR | `veh.tpms_rr_pressure_pa` | `veh.tpms_rr_temperature_c` |
+
+`veh.*` 的 RPN 结果按整数写入信号缓存，`unit` 只是描述，不能替代换算：压力必须输出 Pa（kPa × 1000，bar × 100000），温度输出整数 °C。四轮按需声明，继续使用现有 `src.req` / `hdr` / `resp` / `rpn`、串行轮询和有效性/超时规则；蓝牙优先只改变显示来源，不停止已配置的 PID 采样。
+
+下面仅为 `signals` 的单项语法示例：**`22F123` 是虚构请求，假定返回两个字节的 kPa 值，不代表任何车型已适配**。必须替换为实车验证过的请求、寻址、字节数和公式，不能直接当车型配置使用。
+
+```json
+{
+  "id": "veh.tpms_fl_pressure_pa",
+  "name": "FL tire pressure",
+  "unit": "Pa",
+  "period_ms": 1000,
+  "valid": [0, 2000000],
+  "src": [{
+    "req": "22F123",
+    "len": 2,
+    "expr": "(A*256+B)*1000",
+    "rpn": [["A", 0], ["k", 256], "*", ["A", 1], "+", ["k", 1000], "*"]
+  }]
+}
+```
+
+按轮位仲裁：已绑定且收到 120 秒内有效蓝牙样本 → 完整蓝牙数据；否则若注册了该轮压力信号 → PID（不可用时显示 `--` / `WAITING`）；未配置 PID 时保留原蓝牙等待/旧缓存行为。PID 必须通过 OBD 链路、范围及新鲜度校验，不用过期值冒充实时数据。胎温未定义、失效或超出 int16 范围时显示 `-- C`；不拼接另一来源的胎温。PID 模式没有蓝牙 ID、电压、电量、状态或 RSSI，详情显示 `--`，对应主题诊断字段为 `NaN`。此功能不新增目录车型或声称已验证某个原厂胎压 PID。
+
 ## 1. 整体模型
 
 一个车型档案（`vehicles/catalog/*.vehicle.json`）里的 `signals` 数组，每项是一个

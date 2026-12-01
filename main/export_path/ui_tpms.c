@@ -8,7 +8,7 @@
 lv_obj_t *ui_ScreenPageTPMS;
 static const char *const short_names[] = {"FL", "FR", "RL", "RR"};
 static const char *const names[] = {"FRONT LEFT", "FRONT RIGHT", "REAR LEFT", "REAR RIGHT"};
-static lv_obj_t *s_body, *s_title, *s_values[4], *s_wheel_labels[4], *s_status[4], *s_temperatures[4], *s_details;
+static lv_obj_t *s_body, *s_title, *s_mode, *s_values[4], *s_wheel_labels[4], *s_status[4], *s_temperatures[4], *s_details;
 static lv_timer_t *s_timer;
 static int s_selected = -1;
 
@@ -41,7 +41,14 @@ static void refresh(lv_timer_t *timer)
 {
     (void)timer;
     tpms_wheel_data_t wheels[NVS_TPMS_WHEELS];
-    espnow_link_tpms_snapshot(wheels);
+    tpms_source_snapshot(wheels);
+    bool ble = false, pid = false;
+    for (unsigned w = 0; w < NVS_TPMS_WHEELS; ++w) {
+        if (s_selected >= 0 && w != (unsigned)s_selected) continue;
+        if (wheels[w].from_pid) pid = true;
+        else if (wheels[w].bound) ble = true;
+    }
+    set_text(s_mode, pid ? (ble ? "BLUETOOTH + PID" : "PID") : "BLUETOOTH");
     char buf[420];
     if (s_selected < 0) {
         for (unsigned w = 0; w < NVS_TPMS_WHEELS; ++w) {
@@ -55,7 +62,7 @@ static void refresh(lv_timer_t *timer)
             const bool stale = v->bound && v->received && !v->fresh;
             set_text(s_status[w], stale ? "STALE" : "");
             lv_obj_align(s_wheel_labels[w], LV_ALIGN_TOP_MID, stale ? -40 : 0, 0);
-            if (v->bound && v->received)
+            if (v->bound && v->received && !v->temperature_missing)
                 snprintf(buf, sizeof(buf), "%d C", (int)d->temperature_c);
             else
                 snprintf(buf, sizeof(buf), "-- C");
@@ -66,7 +73,19 @@ static void refresh(lv_timer_t *timer)
         const tpms_wheel_data_t *v = &wheels[s_selected];
         const tpms_scan_result_t *sample = &v->sample;
         const tpms_fbb0_data_t *d = &sample->data;
-        if (!v->received) {
+        if (v->from_pid) {
+            char pressure[40], temperature[24];
+            if (v->received)
+                snprintf(pressure, sizeof(pressure), "%.2f bar  /  %lu Pa",
+                         d->pressure_pa / 100000.0, (unsigned long)d->pressure_pa);
+            else snprintf(pressure, sizeof(pressure), "Pressure: --");
+            if (v->received && !v->temperature_missing)
+                snprintf(temperature, sizeof(temperature), "%d C", (int)d->temperature_c);
+            else snprintf(temperature, sizeof(temperature), "Temperature: --");
+            snprintf(buf, sizeof(buf),
+                     "VEHICLE PID   %s\n\n%s\n%s\n\nID / Voltage / State: --\nVersions / RSSI / MAC: --",
+                     status(v), pressure, temperature);
+        } else if (!v->received) {
             snprintf(buf, sizeof(buf), "ID: %s\n%s\n\nNo received measurements\nPair via version > TPMS\n\nPressure / Temp / Voltage: --\nState / Versions / RSSI: --",
                      v->bound ? v->sensor_id : "------", status(v));
         } else {
@@ -172,6 +191,8 @@ void ui_ScreenPageTPMS_screen_init(void)
     lv_obj_set_size(s_body, 360, 360);
     lv_obj_clear_flag(s_body, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(s_body, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    s_mode = text(ui_ScreenPageTPMS, "BLUETOOTH", 26, 140, &lv_font_montserrat_12);
+    lv_obj_set_style_text_color(s_mode, lv_color_hex(0x888888), 0);
     s_title = text(ui_ScreenPageTPMS, "TIRE PRESSURE", 45, 200, &ui_font_FontTypoderSize16);
     lv_obj_set_style_text_color(s_title, lv_color_hex(0x666666), 0);
     s_selected = -1;

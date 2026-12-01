@@ -20,6 +20,10 @@ The web editor at `/vehicles/editor` starts with standard OBD2, local JSON or a 
 New standard profiles include 10 built-in standard items at editable one-second intervals; imported profiles retain their original frequencies.
 Adding standard data preserves custom or disabled items and complete manufacturer requests and fallback fields for BMW, Jeep and other vehicles. See [PID_GUIDE.md](PID_GUIDE.en.md) for fields and formulas.
 
+## Vehicle TPMS signals
+
+Vehicle profiles may declare `veh.tpms_<fl|fr|rl|rr>_pressure_pa` and the corresponding `veh.tpms_<fl|fr|rl|rr>_temperature_c`. Pressure outputs integer Pa and temperature integer °C. The built-in TPMS page and `tpms.*` themes select fresh Bluetooth samples first per wheel, otherwise the configured PID. See [PID_GUIDE.en.md](PID_GUIDE.en.md#tpms-pids-and-bluetooth-priority) for signal syntax, conversion and the fictional example. No vehicles are added: the catalog remains at 18 profiles with 1 built in, and no unverified factory TPMS request is prefilled.
+
 ## Vehicle profile catalog
 
 The catalog repo currently holds **18 profiles**

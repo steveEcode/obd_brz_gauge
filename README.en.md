@@ -64,6 +64,8 @@ signals default to OBD2. Use `disabled: true` for one signal or root
 `defaults: "none"` to opt out. Minimal and BMW G sparse gear examples are in
 [vehicles/examples/](vehicles/examples/README.en.md).
 
+Vehicle profiles may also declare four-wheel pressure PIDs: fresh Bluetooth wins per wheel, PID is the fallback, and the TPMS page identifies the current source at the top. See [PID_GUIDE.en.md](docs/PID_GUIDE.en.md#tpms-pids-and-bluetooth-priority) for fields and units. No profiles are added: 18 remain in the catalog, with 1 built in.
+
 ## Highlights
 
 - **JSON vehicle profile system** — 18 profiles; only `OBD2 Generic` is

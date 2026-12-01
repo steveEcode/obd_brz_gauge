@@ -16,6 +16,39 @@ New profiles list the 10 built-in standard items and PIDs at one-second interval
 Editing formulas or response byte counts also generates and validates the firmware’s executable `rpn`. Imports retain their scheduling policies; editing inherited items writes complete definitions, and “Import standard OBD2 data” only fills gaps without overwriting custom or disabled items.
 Edit raw manufacturer frames, CAN bits, LUTs and fallback sources in advanced mode; basic operations preserve all their fields. This standard list matches the firmware’s built-in data rather than every SAE PID.
 
+## TPMS PIDs and Bluetooth priority
+
+Use the following fixed IDs in a vehicle's `signals`. The built-in TPMS page and `tpms.*` theme bindings read them automatically, without firmware edits or new standard `obd.*` slots. Each wheel requires a pressure signal; temperature is optional. Temperature alone does not enable PID mode for that wheel.
+
+| Wheel | Pressure signal (Pa) | Optional temperature signal (C) |
+|-------|----------------------|---------------------------------|
+| FL | `veh.tpms_fl_pressure_pa` | `veh.tpms_fl_temperature_c` |
+| FR | `veh.tpms_fr_pressure_pa` | `veh.tpms_fr_temperature_c` |
+| RL | `veh.tpms_rl_pressure_pa` | `veh.tpms_rl_temperature_c` |
+| RR | `veh.tpms_rr_pressure_pa` | `veh.tpms_rr_temperature_c` |
+
+`veh.*` RPN results enter the signal cache as integers; `unit` is informational, not a conversion. Pressure must output Pa (kPa × 1000, bar × 100000), and temperature integer °C. Declare only the wheels needed, using existing `src.req` / `hdr` / `resp` / `rpn`, serial polling, validity and timeout rules. Bluetooth priority changes presentation only; configured PIDs continue to be sampled.
+
+The following is only a single `signals` entry illustrating syntax: **`22F123` is a fictional request, assumed to return a two-byte kPa value, not a verified vehicle implementation**. Replace the request, addressing, length and formula with vehicle-verified values; this is not a ready-to-use vehicle profile.
+
+```json
+{
+  "id": "veh.tpms_fl_pressure_pa",
+  "name": "FL tire pressure",
+  "unit": "Pa",
+  "period_ms": 1000,
+  "valid": [0, 2000000],
+  "src": [{
+    "req": "22F123",
+    "len": 2,
+    "expr": "(A*256+B)*1000",
+    "rpn": [["A", 0], ["k", 256], "*", ["A", 1], "+", ["k", 1000], "*"]
+  }]
+}
+```
+
+Arbitration is per wheel: a bound Bluetooth sensor with a valid sample younger than 120 seconds supplies the complete Bluetooth sample; otherwise a registered wheel pressure signal selects PID (showing `--` / `WAITING` when unavailable). Without a configured PID, existing Bluetooth waiting/cached behavior remains. PIDs must pass OBD-link, range and freshness checks; expired values are not presented as live. Missing, invalid or out-of-int16-range temperature shows `-- C`; temperature is never borrowed from another source. PID mode has no Bluetooth ID, voltage, battery, state or RSSI: details show `--`, and corresponding theme diagnostics are `NaN`. This feature adds no catalog profiles or claims of verified factory TPMS PIDs.
+
 ## 1. The overall model
 
 A vehicle profile (`vehicles/catalog/*.vehicle.json`) has a `signals` array.

@@ -59,6 +59,8 @@
 `disabled: true` 和根字段 `defaults: "none"`。最小配置与 BMW G 精简挡位示例见
 [vehicles/examples/](vehicles/examples/README.md)。
 
+车型档案还可声明四轮胎压 PID：逐轮新鲜蓝牙优先、PID 回退，胎压页顶部显示当前来源。字段与单位见 [PID_GUIDE.md](docs/PID_GUIDE.md#胎压-pid-与蓝牙优先级)；此项不新增车型，仍为 18 个档案、固件内置 1 个。
+
 ## 核心特性
 
 - **JSON 车型档案系统**：18 个档案，固件仅内置 `OBD2 Generic`，其余经 SD/App/Vehicle 页安装+激活+重启启用；各车型独立传动比（最高 8 挡）、油温读取策略、协议锁定、功能寻址；挡位优先用 CAN/DID 直读，无效时按传动比估算

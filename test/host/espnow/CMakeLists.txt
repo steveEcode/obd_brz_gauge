@@ -241,3 +241,11 @@ target_include_directories(test_skyhub_client PRIVATE link_stubs stubs "${REPO_R
 target_compile_options(test_skyhub_client PRIVATE ${EH_WARN} -UNDEBUG)
 add_test(NAME skyhub_client COMMAND test_skyhub_client)
 set_tests_properties(skyhub_client PROPERTIES TIMEOUT 30)
+
+add_executable(test_tpms_source test_tpms_source.c
+    "${REPO_ROOT}/main/app_obd_dsp/tpms_theme_source.c"
+    "${REPO_ROOT}/main/app_obd_dsp/signal_store.c"
+    "${REPO_ROOT}/main/app_obd_dsp/signal_registry.c")
+target_include_directories(test_tpms_source PRIVATE link_stubs stubs "${REPO_ROOT}/main")
+target_compile_options(test_tpms_source PRIVATE ${EH_WARN} -UNDEBUG)
+add_test(NAME tpms_source COMMAND test_tpms_source)

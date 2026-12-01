@@ -22,8 +22,22 @@ uint64_t signal_store_get_delivered_mask(uint64_t mask, double *out)
     }
     return valid;
 }
+uint64_t signal_store_get_many(const int *slots, size_t count, int32_t *values)
+{
+    uint64_t valid = 0;
+    for (size_t i = 0; i < count; ++i) {
+        int slot = slots[i]; values[i] = 0;
+        if (slot >= 0 && slot < SIG_SLOT_COUNT && !isnan(samples[slot])) {
+            values[i] = (int32_t)samples[slot]; valid |= UINT64_C(1) << i;
+        }
+    }
+    return valid;
+}
+static bool pid_configured;
 int signal_store_slot_by_key(const char *s)
 {
+    if (pid_configured && s && !strcmp(s, "veh.tpms_rr_pressure_pa")) return SIG_VEH_BASE + 3;
+    if (pid_configured && s && !strcmp(s, "veh.tpms_rr_temperature_c")) return SIG_VEH_BASE + 4;
     if (s && !strcmp(s, "obd.rpm")) return 0;
     if (s && !strcmp(s, "obd.speed")) return 1;
     return -1;
@@ -808,6 +822,14 @@ static void test_tpms_bindings_and_high_change(void)
     te_page_update(&f.ctx, &f.page);
     TH_CHECK(!strcmp(lv_label_get_text(f.items[2].obj), THEME_INVALID_TEXT));
     TH_CHECK(lv_arc_get_value(f.items[0].obj) == 0);
+    pid_configured = true; samples[SIG_VEH_BASE + 3] = 267000;
+    samples[SIG_VEH_BASE + 4] = -5;
+    te_page_update(&f.ctx, &f.page);
+    TH_CHECK(!strcmp(lv_label_get_text(f.items[2].obj), "2.67"));
+    tpms_samples[3].received = tpms_samples[3].fresh = true;
+    te_page_update(&f.ctx, &f.page);
+    TH_CHECK(!strcmp(lv_label_get_text(f.items[2].obj), "2.25"));
+    pid_configured = false;
     destroy_fixture(&f); memset(tpms_samples, 0, sizeof(tpms_samples));
 }
 
@@ -834,6 +856,10 @@ static void test_source_subscriptions(void)
         TH_CHECK(theme_page_data_demand(f.page.scr, &d));
         TH_CHECK(!d.obd && !d.veh && d.tpms == (1u << (i / TPMS_THEME_FIELDS)));
     }
+    pid_configured = true;
+    TH_CHECK(theme_page_data_demand(f.page.scr, &d));
+    TH_CHECK(d.tpms == 8 && d.veh == ((1u << 3) | (1u << 4)));
+    pid_configured = false;
     theme_lock_busy = true;
     d = (espnow_demand_t){.obd=3, .veh=4, .tpms=5};
     TH_CHECK(!theme_page_data_demand(f.page.scr, &d) && d.obd == 3 && d.veh == 4 && d.tpms == 5);

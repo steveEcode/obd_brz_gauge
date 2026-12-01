@@ -6,6 +6,7 @@
 #include "export_path/ui.h"
 #include "export_path/ui_bluetooth.h"
 #include "export_path/ui_tpms.h"
+#include "app_obd_dsp/signal_store.h"
 #include "export_path/ui_disp_item.h"
 #include "app_obd_dsp/obd_data_cache.h"
 #include "bsp_obd_dsp/tpms_ble_client.h"
@@ -20,6 +21,25 @@ lv_obj_t *ui_ScreenPageEasterEgg, *ui_ScreenPageBLEScan, *ui_ScreenPageOilPressu
 lv_obj_t *ui_ScreenPageChartAlarm;
 void ui_event_chart_alarm_background(lv_event_t *event) { (void)event; }
 static tpms_wheel_data_t live_wheels[4];
+static bool pid_configured, pid_valid, pid_temperature;
+int signal_store_slot_by_key(const char *key)
+{
+    if (!pid_configured) return SIG_SLOT_NONE;
+    if (!strcmp(key, "veh.tpms_fl_pressure_pa")) return SIG_VEH_BASE;
+    if (!strcmp(key, "veh.tpms_fl_temperature_c")) return SIG_VEH_BASE + 1;
+    return SIG_SLOT_NONE;
+}
+uint64_t signal_store_get_many(const int *slots, size_t count, int32_t *values)
+{
+    uint64_t valid = 0;
+    for (size_t i = 0; i < count; ++i) {
+        values[i] = 0;
+        if (pid_valid && slots[i] == SIG_VEH_BASE) { values[i] = 245000; valid |= UINT64_C(1) << i; }
+        if (pid_temperature && slots[i] == SIG_VEH_BASE + 1) { values[i] = -12; valid |= UINT64_C(1) << i; }
+    }
+    return valid;
+}
+
 void espnow_link_tpms_snapshot(tpms_wheel_data_t out[4]) { memcpy(out, live_wheels, sizeof(live_wheels)); }
 void tpms_ble_background_pause(bool pause) { (void)pause; }
 void ui_ScreenPageOilPressure_screen_init(void) { ui_ScreenPageOilPressure = lv_obj_create(NULL); }
@@ -519,6 +539,36 @@ int main(void)
     assert(!find_text(lv_obj_get_parent(live), "STALE"));
     assert(!strcmp(lv_label_get_text(find_text(lv_obj_get_parent(live), "FL")), "FL"));
     assert(!find_text(lv_scr_act(), "Tap tire for all data"));
+    /* PID fallback and mode text update without re-entering the page. */
+    pid_configured = pid_valid = true;
+    advance(300); assert(find_text(lv_scr_act(), "BLUETOOTH")); /* live FL wins */
+    v->fresh = false;
+    advance(300);
+    assert(find_text(lv_scr_act(), "BLUETOOTH + PID"));
+    lv_obj_t *mode = find_text(lv_scr_act(), "BLUETOOTH + PID");
+    lv_obj_update_layout(lv_scr_act());
+    assert(lv_obj_get_height(mode) == lv_font_montserrat_12.line_height);
+    assert_inside_bezel(mode);
+    assert(find_text(lv_scr_act(), "2.45"));
+    assert(find_text(lv_obj_get_parent(find_text(lv_scr_act(), "FL")), "-- C"));
+    capture("pid-mixed-overview");
+    pid_temperature = true; advance(300);
+    assert(find_text(lv_scr_act(), "-12 C"));
+    click("FL");
+    assert(find_text(lv_scr_act(), "PID"));
+    assert(find_text(lv_scr_act(), "VEHICLE PID   LIVE\n\n2.45 bar  /  245000 Pa\n-12 C\n\nID / Voltage / State: --\nVersions / RSSI / MAC: --"));
+    capture("pid-detail");
+    pid_valid = false; advance(300);
+    assert(find_text(lv_scr_act(), "VEHICLE PID   WAITING\n\nPressure: --\nTemperature: --\n\nID / Voltage / State: --\nVersions / RSSI / MAC: --"));
+    swipe(LV_DIR_RIGHT);
+    for (unsigned w = 1; w < 4; ++w) live_wheels[w].bound = false;
+    advance(300); assert(find_text(lv_scr_act(), "PID"));
+    capture("pid-waiting-overview");
+    pid_valid = true; advance(300); capture("pid-overview");
+    v->fresh = true; v->sample.data.pressure_pa = 251520; advance(300);
+    assert(find_text(lv_scr_act(), "BLUETOOTH"));
+    assert(find_text(lv_scr_act(), "2.52"));
+    pid_configured = false;
     lv_scr_load(ui_ScreenPageBluetooth);
     lv_obj_del(ui_ScreenPageTPMS); assert(!ui_ScreenPageTPMS);
     advance(1000);

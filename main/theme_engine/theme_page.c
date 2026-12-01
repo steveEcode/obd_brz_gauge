@@ -220,7 +220,7 @@ static void te_read_sources(te_live_page_t *p)
     const uint64_t standard_mask = UINT64_MAX >> (64 - SIG_SLOT_COUNT);
     if (!(p->used_mask & ~standard_mask) && !p->used_high) return;
     tpms_wheel_data_t wheels[NVS_TPMS_WHEELS];
-    espnow_link_tpms_snapshot(wheels);
+    tpms_source_snapshot(wheels);
     tpms_theme_values(wheels, p->values + SIG_SLOT_COUNT);
 }
 
@@ -1189,6 +1189,7 @@ bool theme_page_data_demand(lv_obj_t *screen, espnow_demand_t *demand)
         }
     }
     te_unlock();
+    result.veh |= tpms_source_vehicle_demand(result.tpms);
     *demand = result;
     return true;
 }
