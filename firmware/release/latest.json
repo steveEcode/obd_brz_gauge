@@ -23,19 +23,19 @@
   "firmware": {
     "project": "obd_brz_gauge",
     "version": "1",
-    "build_tag": "main-205-877183d7c5bc",
-    "git": "877183d7c5bc",
+    "build_tag": "main-207-f76981c97f41",
+    "git": "f76981c97f41",
     "branch": "main",
-    "count": 205,
-    "built": "Nov 24 2026 10:59:48",
+    "count": 207,
+    "built": "Dec 01 2026 18:39:42",
     "idf": "v5.5.3",
     "slot": "ota_0"
   },
   "files": {
     "firmware": {
       "path": "obd_brz_gauge.bin",
-      "size": 2727712,
-      "sha256": "cafb8afec9eb351cb375d9e07cc79c3f4f0c61ff1bef19643a499131cee87a2a"
+      "size": 2728864,
+      "sha256": "e58b4b1e4a76773311156c6a0586110f82977037c325f2085ba7e5d037c78cbb"
     },
     "bootmedia": {
       "path": "bootmedia.bin",
@@ -50,7 +50,7 @@
     "bootloader": {
       "path": "bootloader/bootloader.bin",
       "size": 20912,
-      "sha256": "6e381dae88f8cfe6e78dd96d19e2863e653562315a0ff26198a82a7857f41b15"
+      "sha256": "77f7acef83e90ca580d22434952a9ef001599e47d6d7ad8dceb5261e950c6c17"
     },
     "ota_data_initial": {
       "path": "ota_data_initial.bin",
