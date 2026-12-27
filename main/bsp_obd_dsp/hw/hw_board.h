@@ -27,3 +27,7 @@
 #else
 #error "No OBD display hardware selected: menuconfig -> OBD DSP Configuration"
 #endif
+
+#ifndef HW_HAS_KNOB
+#define HW_HAS_KNOB 0
+#endif

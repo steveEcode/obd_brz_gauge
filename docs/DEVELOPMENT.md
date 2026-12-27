@@ -208,7 +208,7 @@ cp build/bootmedia.bin /Volumes/SDCARD/OBD/BOOT/bootmedia.raw
 | 硬件版本 | **V1**（默认，本次重构的目标板）| 微雪 ESP32-S3-Touch-LCD-1.85：ST77916 v2 init + TCA9554 + ADS1115 |
 | | V2 | 新板 A：ST77916 **v1** init，直连 GPIO，无 TCA9554 / ADS1115 |
 | | V3 | 新板 B：ST77916 v2 init，直连 GPIO，无 TCA9554 / ADS1115 |
-| | 微雪 Knob | 微雪 ESP32-S3-Knob-Touch-LCD-1.8：ST77916 v2 init，直连 GPIO，无 TCA9554 / ADS1115；旋钮暂不支持 |
+| | 微雪 Knob | 微雪 ESP32-S3-Knob-Touch-LCD-1.8：ST77916 v2 init，直连 GPIO，无 TCA9554 / ADS1115；旋钮用于切页 |
 | SD 卡槽 | **SDMMC 1-bit**（V1 和微雪 Knob 默认）/ None | V1 板走 SDMMC 1-bit（CLK14/CMD17/D0 16）；微雪 Knob 选同一选项，走 SDMMC 4-bit（CLK4/CMD3/D0–D3 5/6/42/2）；选 None 的板所有 SD 功能报 "no card" |
 
 > 刹车温度（RS485）与配套的 BLE OTA 服务已随本次重构删除，见 CHANGELOG.md。

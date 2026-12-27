@@ -61,6 +61,8 @@ The web vehicle community supports downloading, favoriting and editing profiles.
 The main UI is a **page carousel**; swipe left/right to move through the ring
 (swipe left = next page):
 
+On the board with a knob (Waveshare Knob), turning it also changes pages: one click clockwise = next page, one click counterclockwise = previous page. The knob only works on the carousel and theme pages; it does nothing on other pages such as settings and pairing.
+
 Images, videos and other content areas on a runtime theme page pass gestures to
 the page itself, so swiping anywhere in the theme content moves to the next page
 or the version page. The theme's default page reads and converts its images in

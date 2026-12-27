@@ -227,7 +227,7 @@ a hard cap of **48 KB** and the build fails above it.
 | Hardware version | **V1** (default, this refactor's target board) | Waveshare ESP32-S3-Touch-LCD-1.85: ST77916 v2 init + TCA9554 + ADS1115 |
 | | V2 | New board A: ST77916 **v1** init, direct GPIO, no TCA9554 / ADS1115 |
 | | V3 | New board B: ST77916 v2 init, direct GPIO, no TCA9554 / ADS1115 |
-| | Waveshare Knob | Waveshare ESP32-S3-Knob-Touch-LCD-1.8: ST77916 v2 init, direct GPIO, no TCA9554 / ADS1115; the knob is not supported yet |
+| | Waveshare Knob | Waveshare ESP32-S3-Knob-Touch-LCD-1.8: ST77916 v2 init, direct GPIO, no TCA9554 / ADS1115; the knob changes pages |
 | SD card slot | **SDMMC 1-bit** (V1 and Waveshare Knob default) / None | V1 uses SDMMC 1-bit (CLK14/CMD17/D0 16); the Waveshare Knob uses SDMMC 4-bit (CLK4/CMD3/D0–D3 5/6/42/2) with the same option; boards with None report "no card" for every SD feature |
 
 > Brake temperature (RS485) and its BLE OTA service were removed in this

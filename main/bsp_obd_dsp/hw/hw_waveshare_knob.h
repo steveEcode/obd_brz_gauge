@@ -41,6 +41,11 @@
 #define HW_HAS_TCA9554              0
 #define HW_HAS_ADS1115_OIL_PRESSURE 0
 
+/* ---- Rotary ring: one active-low switch per direction ---- */
+#define HW_HAS_KNOB                 1
+#define HW_KNOB_CW_IO               (8)
+#define HW_KNOB_CCW_IO              (7)
+
 /* ---- SD card slot (SDMMC, 4-bit) ---- */
 #define HW_SD_PIN_CLK               (4)
 #define HW_SD_PIN_CMD               (3)
