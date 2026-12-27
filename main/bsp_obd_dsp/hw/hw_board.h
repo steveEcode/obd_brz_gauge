@@ -7,6 +7,7 @@
  *   hw_v1_waveshare.h  V1: Waveshare ESP32-S3-Touch-LCD-1.85
  *   hw_v2_new.h        V2: new board A (ST77916 v1 init)
  *   hw_v3_new.h        V3: new board B (ST77916 v2 init)
+ *   hw_waveshare_knob.h  Waveshare ESP32-S3-Knob-Touch-LCD-1.8
  *
  * Consumers keep using the historical macro names (ESP_PANEL_LCD_*, I2C_Touch_*,
  * I2C_SCL_IO ...); the board headers define HW_* and the consuming headers map
@@ -19,6 +20,8 @@
 #include "bsp_obd_dsp/hw/hw_v2_new.h"
 #elif CONFIG_OBD_HW_VERSION_V3_NEW
 #include "bsp_obd_dsp/hw/hw_v3_new.h"
+#elif CONFIG_OBD_HW_VERSION_WAVESHARE_KNOB
+#include "bsp_obd_dsp/hw/hw_waveshare_knob.h"
 #elif CONFIG_OBD_HW_VERSION_V1_WAVESHARE
 #include "bsp_obd_dsp/hw/hw_v1_waveshare.h"
 #else

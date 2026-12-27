@@ -38,7 +38,7 @@ main/
 │   ├── gauge_pair_ble_client # 从表 FIND MASTER 扫描（与 OBD 扫描共用页面）
 │   ├── nvs_app / nvs_storage  # 应用 NVS（nvs_app 分区）与用户配置 NVS（新字段只能追加到末尾）
 │   ├── config_part       # config 分区（LittleFS）挂载辅助
-│   ├── sd_card           # SDMMC 1-bit 挂载（V1；无卡槽的板选 `OBD_SD_SLOT_NONE`，全部 SD 功能报 no card）
+│   ├── sd_card           # SDMMC 挂载（V1 为 1-bit，微雪 Knob 为 4-bit；无卡槽的板选 `OBD_SD_SLOT_NONE`，全部 SD 功能报 no card）
 │   ├── ads1115_oil_pressure # ADS1115 I2C 油压 ADC（仅 V1 板；车型 profile 有 OBD 油压时不用它）
 │   ├── lcd_driver/       # ST77916 QSPI LCD（V2/V3 板 init 序列不同）
 │   ├── touch_driver/     # CST816 触摸（I2C）
@@ -86,7 +86,7 @@ main/
 `tools/vehicles/`（旧车型表→JSON 转换器与 golden fixture 生成器）、
 `bootmedia/slot_a/`（legacy 开机动画源，生成 SD 用的 `build/bootmedia.bin`）。
 
-当前 I2C 定义分为两套：主总线在 V1 使用 SCL GPIO10 / SDA GPIO11，V2/V3 使用 SCL GPIO8 / SDA GPIO7；CST816 触摸另建总线，使用 SCL GPIO3 / SDA GPIO1（所有硬件版本）。具体以 `I2C_Driver.h` 和 `CST816.h` 为准；更换硬件前应核对实际接线。
+当前 I2C 定义分为两套：主总线在 V1 使用 SCL GPIO10 / SDA GPIO11，V2/V3 使用 SCL GPIO8 / SDA GPIO7，微雪 Knob 使用 SCL GPIO12 / SDA GPIO11；CST816 触摸在 V1 另建总线，使用 SCL GPIO3 / SDA GPIO1，在 V2/V3 和微雪 Knob 共用主总线。具体以 `I2C_Driver.h` 和 `CST816.h` 为准；更换硬件前应核对实际接线。
 
 主总线寄存器读写封装缓存最多 8 个设备并保护并发注册；注册失败或缓存已满时返回错误，不中止固件或反复泄漏设备句柄。写入使用 I2C 驱动的多缓冲事务，寄存器地址与数据在同一事务发送，避免按输入长度占用任务栈。
 
@@ -208,7 +208,8 @@ cp build/bootmedia.bin /Volumes/SDCARD/OBD/BOOT/bootmedia.raw
 | 硬件版本 | **V1**（默认，本次重构的目标板）| 微雪 ESP32-S3-Touch-LCD-1.85：ST77916 v2 init + TCA9554 + ADS1115 |
 | | V2 | 新板 A：ST77916 **v1** init，直连 GPIO，无 TCA9554 / ADS1115 |
 | | V3 | 新板 B：ST77916 v2 init，直连 GPIO，无 TCA9554 / ADS1115 |
-| SD 卡槽 | **SDMMC 1-bit**（V1 默认）/ None | V1 板走 SDMMC 1-bit（CLK14/CMD17/D0 16）；选 None 的板所有 SD 功能报 "no card" |
+| | 微雪 Knob | 微雪 ESP32-S3-Knob-Touch-LCD-1.8：ST77916 v2 init，直连 GPIO，无 TCA9554 / ADS1115；旋钮暂不支持 |
+| SD 卡槽 | **SDMMC 1-bit**（V1 和微雪 Knob 默认）/ None | V1 板走 SDMMC 1-bit（CLK14/CMD17/D0 16）；微雪 Knob 选同一选项，走 SDMMC 4-bit（CLK4/CMD3/D0–D3 5/6/42/2）；选 None 的板所有 SD 功能报 "no card" |
 
 > 刹车温度（RS485）与配套的 BLE OTA 服务已随本次重构删除，见 CHANGELOG.md。
 

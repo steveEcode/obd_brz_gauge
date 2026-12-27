@@ -20,7 +20,11 @@ static const char *TAG = "device_identity";
 #define OBD_GAUGE_BUILD_TAG "unknown-0-unknown"
 #endif
 
+#if CONFIG_OBD_HW_VERSION_WAVESHARE_KNOB
+#define OBD_GAUGE_BOARD_NAME        "Waveshare ESP32-S3-Knob-Touch-LCD-1.8"
+#else
 #define OBD_GAUGE_BOARD_NAME        "Waveshare ESP32-S3-Touch-LCD-1.85"
+#endif
 #define OBD_GAUGE_BOARD_VARIANT     "obd_brz_gauge"
 #define OBD_GAUGE_LCD_NAME          "ST77916"
 #define OBD_GAUGE_FLASH_MB          16u
