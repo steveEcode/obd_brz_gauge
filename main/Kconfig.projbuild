@@ -12,6 +12,8 @@ menu "OBD DSP Configuration"
             The two new boards share the same pins (LCD QSPI + CST816 touch on
             their own I2C bus), but use different ST77916 init sequences and
             carry no TCA9554 IO expander / ADS1115 oil-pressure ADC.
+            The Waveshare Knob board has its own pins and neither of
+            these chips.
 
         config OBD_HW_VERSION_V1_WAVESHARE
             bool "V1: Waveshare ESP32-S3-Touch-LCD-1.85 (ST77916 v2 init + TCA9554 + ADS1115)"
@@ -21,16 +23,21 @@ menu "OBD DSP Configuration"
 
         config OBD_HW_VERSION_V3_NEW
             bool "V3: New board B (ST77916 v2 init, direct GPIO, no TCA9554/ADS1115)"
+
+        config OBD_HW_VERSION_WAVESHARE_KNOB
+            bool "Waveshare ESP32-S3-Knob-Touch-LCD-1.8 (ST77916 v2 init, direct GPIO, no TCA9554/ADS1115)"
     endchoice
 
     choice OBD_SD_SLOT
         prompt "SD card slot"
-        default OBD_SD_SLOT_SDMMC_1BIT if OBD_HW_VERSION_V1_WAVESHARE
+        default OBD_SD_SLOT_SDMMC_1BIT if OBD_HW_VERSION_V1_WAVESHARE || OBD_HW_VERSION_WAVESHARE_KNOB
         default OBD_SD_SLOT_NONE
         help
             V1 (Waveshare 1.85) has a TF slot wired to SDMMC 1-bit
             (CLK GPIO14, CMD GPIO17, D0 GPIO16). V2/V3 use SDMMC 4-bit
             (CLK GPIO3, CMD GPIO4, D0..D3 GPIO2/GPIO1/GPIO6/GPIO5).
+            The Waveshare Knob uses SDMMC 4-bit (CLK GPIO4, CMD GPIO3,
+            D0..D3 GPIO5/GPIO6/GPIO42/GPIO2).
             Boards without a slot select NONE; every SD feature then
             reports "no card".
 

@@ -38,7 +38,7 @@ main/
 │   ├── gauge_pair_ble_client # slave FIND MASTER scan (shares the page with the OBD scan)
 │   ├── nvs_app / nvs_storage  # app-private NVS (nvs_app partition) and user-config NVS (new fields append at the end only)
 │   ├── config_part       # config partition (LittleFS) mount helpers
-│   ├── sd_card           # SDMMC 1-bit mount (V1; boards without a slot select `OBD_SD_SLOT_NONE`, every SD feature reports no card)
+│   ├── sd_card           # SDMMC mount (1-bit on V1, 4-bit on the Waveshare Knob; boards without a slot select `OBD_SD_SLOT_NONE`, every SD feature reports no card)
 │   ├── ads1115_oil_pressure # ADS1115 I2C oil-pressure ADC (V1 board only; unused when the active vehicle profile reads OBD oil pressure)
 │   ├── lcd_driver/       # ST77916 QSPI LCD (V2/V3 boards use different init sequences)
 │   ├── touch_driver/     # CST816 touch (I2C)
@@ -88,7 +88,7 @@ rules-engine golden vectors), `test/host/` (9 pure-C unit-test suites),
 generators), `bootmedia/slot_a/` (legacy animation source, generating
 `build/bootmedia.bin` for SD installation).
 
-The current I2C definitions use two buses: the main bus uses SCL GPIO10 / SDA GPIO11 on V1 and SCL GPIO8 / SDA GPIO7 on V2/V3; CST816 touch creates a separate bus using SCL GPIO3 / SDA GPIO1 on all hardware versions. See `I2C_Driver.h` and `CST816.h` and check the actual wiring before changing hardware.
+The current I2C definitions use two buses: the main bus uses SCL GPIO10 / SDA GPIO11 on V1, SCL GPIO8 / SDA GPIO7 on V2/V3 and SCL GPIO12 / SDA GPIO11 on the Waveshare Knob; CST816 touch creates a separate bus using SCL GPIO3 / SDA GPIO1 on V1 and shares the main bus on V2/V3 and the Waveshare Knob. See `I2C_Driver.h` and `CST816.h` and check the actual wiring before changing hardware.
 
 The main-bus register wrapper caches up to eight devices and serializes registration. Registration failure or a full cache returns an error instead of aborting firmware or repeatedly leaking device handles. Writes send the register and data in one multi-buffer I2C transaction, avoiding a task-stack allocation proportional to input length.
 
@@ -227,7 +227,8 @@ a hard cap of **48 KB** and the build fails above it.
 | Hardware version | **V1** (default, this refactor's target board) | Waveshare ESP32-S3-Touch-LCD-1.85: ST77916 v2 init + TCA9554 + ADS1115 |
 | | V2 | New board A: ST77916 **v1** init, direct GPIO, no TCA9554 / ADS1115 |
 | | V3 | New board B: ST77916 v2 init, direct GPIO, no TCA9554 / ADS1115 |
-| SD card slot | **SDMMC 1-bit** (V1 default) / None | V1 uses SDMMC 1-bit (CLK14/CMD17/D0 16); boards with None report "no card" for every SD feature |
+| | Waveshare Knob | Waveshare ESP32-S3-Knob-Touch-LCD-1.8: ST77916 v2 init, direct GPIO, no TCA9554 / ADS1115; the knob changes pages |
+| SD card slot | **SDMMC 1-bit** (V1 and Waveshare Knob default) / None | V1 uses SDMMC 1-bit (CLK14/CMD17/D0 16); the Waveshare Knob uses SDMMC 4-bit (CLK4/CMD3/D0–D3 5/6/42/2) with the same option; boards with None report "no card" for every SD feature |
 
 > Brake temperature (RS485) and its BLE OTA service were removed in this
 > refactor — see CHANGELOG.en.md.

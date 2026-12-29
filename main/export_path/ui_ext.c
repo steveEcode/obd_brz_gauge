@@ -17,6 +17,8 @@
 #include "ui_theme_navigation.h"
 #include "ui_tpms.h"
 #include "ui.h"
+#include "bsp_obd_dsp/hw/hw_board.h"
+#include "bsp_obd_dsp/knob.h"
 #include "bsp_obd_dsp/nvs_storage.h"
 #include "bsp_obd_dsp/espnow_link.h"
 #include "bsp_obd_dsp/lcd_driver/ST77916.h"
@@ -866,9 +868,80 @@ static void theme_lib_timer_cb(lv_timer_t *t)
     theme_library_ack();
 }
 
+#if HW_HAS_KNOB
+/* ================================================================
+ *  Knob page navigation
+ *  One detent = one page, like a horizontal swipe on the carousel pages.
+ *  Any other screen (settings, pairing, OTA, Logo...) ignores the knob.
+ * ================================================================ */
+#define KNOB_UI_POLL_MS 20
+
+/* Same order as the swipe handlers in ui.c / ui_tpms.c. */
+static const struct {
+    lv_obj_t **screen;
+    void (*init)(void);
+} s_carousel[] = {
+    { &ui_ScreenPageGear,        ui_ScreenPageGear_screen_init },
+    { &ui_ScreenPageRpm,         ui_ScreenPageRpm_screen_init },
+    { &ui_ScreenPageSpeed,       ui_ScreenPageSpeed_screen_init },
+    { &ui_ScreenPageTemp,        ui_ScreenPageTemp_screen_init },
+    { &ui_ScreenPageInfo,        ui_ScreenPageInfo_screen_init },
+    { &ui_ScreenPageNeedle,      ui_ScreenPageNeedle_screen_init },
+    { &ui_ScreenPageOilPressure, ui_ScreenPageOilPressure_screen_init },
+    { &ui_ScreenPageTPMS,        ui_ScreenPageTPMS_screen_init },
+    { &ui_ScreenPageEasterEgg,   ui_ScreenPageEasterEgg_screen_init },
+};
+#define CAROUSEL_COUNT ((int)(sizeof(s_carousel) / sizeof(s_carousel[0])))
+
+static void knob_change_page(int step)
+{
+    lv_obj_t *scr = lv_scr_act();
+    int theme_pages = theme_page_list_count();
+
+    if (scr == ui_ScreenPageThemeGauge) {
+        int target = ui_theme_gauge_page_index + step;
+        if (target >= 0 && target < theme_pages) {
+            (void)ui_theme_navigation_request((uint8_t)target);
+            return;
+        }
+        ui_theme_navigation_cancel();
+        _ui_screen_change(&ui_ScreenPageEasterEgg, LV_SCR_LOAD_ANIM_FADE_ON, 5, 0, ui_ScreenPageEasterEgg_screen_init);
+        return;
+    }
+    if (scr == ui_ScreenPageEasterEgg && theme_pages > 0) {
+        ui_theme_gauge_page_index = (step > 0) ? 0 : theme_pages - 1;
+        if (ui_ScreenPageThemeGauge) {
+            lv_obj_del(ui_ScreenPageThemeGauge);
+            ui_ScreenPageThemeGauge = NULL;
+        }
+        _ui_screen_change(&ui_ScreenPageThemeGauge, LV_SCR_LOAD_ANIM_FADE_ON, 5, 0, ui_ScreenPageThemeGauge_screen_init);
+        return;
+    }
+    for (int i = 0; i < CAROUSEL_COUNT; i++) {
+        if (scr != *s_carousel[i].screen) continue;
+        int target = (i + step + CAROUSEL_COUNT) % CAROUSEL_COUNT;
+        _ui_screen_change(s_carousel[target].screen, LV_SCR_LOAD_ANIM_FADE_ON, 5, 0, s_carousel[target].init);
+        return;
+    }
+}
+
+static void knob_timer_cb(lv_timer_t *t)
+{
+    (void)t;
+    if (lv_disp_get_default()->scr_to_load) return;   // page change in progress: keep the detents for the next poll
+    int step = knob_take_step();
+    if (step != 0) knob_change_page(step);
+}
+#endif /* HW_HAS_KNOB */
+
 void ui_ext_init(void)
 {
     lv_timer_create(theme_lib_timer_cb, THEME_LIB_POLL_MS, NULL);
+#if HW_HAS_KNOB
+    esp_err_t err = knob_init();
+    if (err == ESP_OK) lv_timer_create(knob_timer_cb, KNOB_UI_POLL_MS, NULL);
+    else ESP_LOGW(TAG, "knob unavailable: %s", esp_err_to_name(err));
+#endif
 }
 
 /* ================================================================
