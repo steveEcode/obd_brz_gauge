@@ -2641,8 +2641,9 @@ static void golden_one(const char *cat_path, const char *golden_dir, int *n_done
         snprintf(q.rx, sizeof(q.rx), "%s", jstr(it, "rx"));
         if (multi) {
             char wire[CMD_W];
-            snprintf(wire, sizeof(wire), "%02X%s",
-                     (unsigned)(strlen(q.tx) / 2u), q.tx);
+            int wire_len = snprintf(wire, sizeof(wire), "%02X%s",
+                                    (unsigned)(strlen(q.tx) / 2u), q.tx);
+            VT_CHECK(wire_len < (int)sizeof(wire));
             snprintf(q.tx, sizeof(q.tx), "%s", wire);
         }
         q.raw = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(it, "raw")) || multi;

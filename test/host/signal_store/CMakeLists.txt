@@ -4,6 +4,8 @@ project(signal_store_host_tests C)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+# glibc hides strlcpy() in strict C mode.
+add_compile_definitions(_DEFAULT_SOURCE)
 
 get_filename_component(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 

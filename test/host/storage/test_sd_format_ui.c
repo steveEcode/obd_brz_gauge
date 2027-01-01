@@ -74,7 +74,8 @@ static void lv_obj_add_event_cb(lv_obj_t *o, void (*fn)(lv_event_t *), int event
 static void *lv_event_get_user_data(lv_event_t *e) { return e->data; }
 static lv_timer_t *lv_timer_create(void (*fn)(lv_timer_t *), unsigned period, void *data)
 { assert(period == 100 && !data && !timer_storage.alive); timers++;
-  if (fail_timer) return NULL; timer_storage = (lv_timer_t){true, fn}; return &timer_storage; }
+  if (fail_timer) return NULL;
+  timer_storage = (lv_timer_t){true, fn}; return &timer_storage; }
 static void lv_timer_del(lv_timer_t *t) { assert(!worker_context && t->alive); t->alive = false; }
 static BaseType_t xTaskCreate(void (*fn)(void *), const char *name, uint32_t stack,
                               void *arg, unsigned prio, void *handle)

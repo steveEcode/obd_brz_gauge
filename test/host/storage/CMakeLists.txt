@@ -4,6 +4,8 @@ project(storage_host_tests C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+# glibc hides fileno() in strict C mode.
+add_compile_definitions(_DEFAULT_SOURCE)
 get_filename_component(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 set(STORAGE_SOURCE "${REPO_ROOT}/main/app_obd_dsp/storage_service.c" CACHE FILEPATH
     "Storage implementation under test (override for negative controls)")
