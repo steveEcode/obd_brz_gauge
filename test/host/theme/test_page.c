@@ -13,7 +13,7 @@ static double samples[SIG_SLOT_COUNT];
 static tpms_wheel_data_t tpms_samples[4];
 void espnow_link_tpms_snapshot(tpms_wheel_data_t out[4]) { memcpy(out, tpms_samples, sizeof(tpms_samples)); }
 int64_t esp_timer_get_time(void) { return clock_ms * 1000; }
-uint64_t signal_store_get_delivered_mask(uint64_t mask, double *out)
+uint64_t signal_store_get_delivered_mask(uint64_t mask, double out[SIG_SLOT_COUNT])
 {
     uint64_t valid = 0;
     for (int i = 0; i < SIG_SLOT_COUNT; i++) if ((mask >> i) & 1u) {

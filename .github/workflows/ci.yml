@@ -11,10 +11,10 @@ jobs:
     name: Contracts & layout check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -31,7 +31,7 @@ jobs:
     name: Host unit tests – signal store
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install CMake + ninja
         run: sudo apt-get install -y cmake ninja-build
@@ -52,16 +52,24 @@ jobs:
     name: Host unit tests – rules engine
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install CMake + ninja (cJSON fetched by CMake when IDF absent)
-        run: sudo apt-get install -y cmake ninja-build git
+      - name: Check out cJSON 1.7.18
+        uses: actions/checkout@v7
+        with:
+          repository: DaveGamble/cJSON
+          ref: acc76239bee01d8e9c858ae2cab296704e52d916
+          path: .ci/cjson
+
+      - name: Install CMake + ninja
+        run: sudo apt-get install -y cmake ninja-build
 
       - name: Configure
         run: |
           cmake -S test/host/rules -B build/host/rules \
             -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCJSON_DIR="$GITHUB_WORKSPACE/.ci/cjson"
 
       - name: Build
         run: cmake --build build/host/rules
@@ -73,16 +81,24 @@ jobs:
     name: Host unit tests – vehicle core
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install CMake + ninja (cJSON fetched by CMake when IDF absent)
-        run: sudo apt-get install -y cmake ninja-build git
+      - name: Check out cJSON 1.7.18
+        uses: actions/checkout@v7
+        with:
+          repository: DaveGamble/cJSON
+          ref: acc76239bee01d8e9c858ae2cab296704e52d916
+          path: .ci/cjson
+
+      - name: Install CMake + ninja
+        run: sudo apt-get install -y cmake ninja-build
 
       - name: Configure
         run: |
           cmake -S test/host/vehicle -B build/host/vehicle \
             -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCJSON_DIR="$GITHUB_WORKSPACE/.ci/cjson"
 
       - name: Build
         run: cmake --build build/host/vehicle
@@ -94,7 +110,7 @@ jobs:
     name: Host unit tests – ESP-NOW v5/v6 codec
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install CMake + ninja
         run: sudo apt-get install -y cmake ninja-build
@@ -115,7 +131,7 @@ jobs:
     name: Host unit tests – OBV1 parser + legacy delta stream
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install CMake + ninja
         run: sudo apt-get install -y cmake ninja-build
@@ -136,7 +152,14 @@ jobs:
     name: Host unit tests – vehicle polling engine (golden requests)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - name: Check out cJSON 1.7.18
+        uses: actions/checkout@v7
+        with:
+          repository: DaveGamble/cJSON
+          ref: acc76239bee01d8e9c858ae2cab296704e52d916
+          path: .ci/cjson
 
       - name: Install CMake + ninja
         run: sudo apt-get install -y cmake ninja-build
@@ -145,7 +168,8 @@ jobs:
         run: |
           cmake -S test/host/engine -B build/host/engine \
             -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCJSON_DIR="$GITHUB_WORKSPACE/.ci/cjson"
 
       - name: Build
         run: cmake --build build/host/engine
@@ -157,14 +181,21 @@ jobs:
     name: Host unit tests – theme core + LVGL page
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check out LVGL 8.4.0 (matches dependencies.lock)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: lvgl/lvgl
           ref: 4495f428630cc1741bd8bfd977f080e8460e8e8d
           path: .ci/lvgl
+
+      - name: Check out cJSON 1.7.18
+        uses: actions/checkout@v7
+        with:
+          repository: DaveGamble/cJSON
+          ref: acc76239bee01d8e9c858ae2cab296704e52d916
+          path: .ci/cjson
 
       - name: Install CMake + ninja
         run: sudo apt-get install -y cmake ninja-build
@@ -174,6 +205,7 @@ jobs:
           cmake -S test/host/theme -B build/host/theme \
             -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCJSON_DIR="$GITHUB_WORKSPACE/.ci/cjson" \
             -DTE_PAGE_LVGL=ON \
             -DTE_LVGL_DIR="$GITHUB_WORKSPACE/.ci/lvgl"
 
@@ -187,7 +219,7 @@ jobs:
     name: Host unit tests – storage service / SD (slot/no slot)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install CMake + ninja
         run: sudo apt-get install -y cmake ninja-build

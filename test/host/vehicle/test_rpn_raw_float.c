@@ -105,7 +105,8 @@ int main(int argc,char **argv)
     field(NULL,0,0,8,0,true);field(NULL,4,0,8,0,true);
     field(data[8],8,UINT32_MAX,32,0,true);field(data[8],8,UINT16_MAX+1u,32,VP_RAW_SIGNED,true);
     uint8_t *far_storage=malloc(8197),*far=far_storage?far_storage+1:NULL;
-    if(!far) abort();for(i=0;i<8196;i++) {rng=rng*1664525u+1013904223u;far[i]=(uint8_t)(rng>>24);}
+    if(!far) abort();
+    for(i=0;i<8196;i++) {rng=rng*1664525u+1013904223u;far[i]=(uint8_t)(rng>>24);}
     for(uint32_t start=UINT16_MAX-8u;start<=UINT16_MAX;start++)
         for(uint8_t width=0;width<=33;width++) for(unsigned flag=0;flag<=255;flag++) {
             size_t needed=((size_t)start+width+7)/8;
@@ -120,7 +121,8 @@ int main(int argc,char **argv)
             }
         }
     } else if(argc!=1) return 2;
-    for(i=0;i<9;i++) free(storage[i]);free(far_storage);
+    for(i=0;i<9;i++) free(storage[i]);
+    free(far_storage);
     printf("raw float: %" PRIu64 " complete formula comparisons; %" PRIu64 " valid field cases; PASS\n",comparisons,valid_fields);
     return 0;
 }

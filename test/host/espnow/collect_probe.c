@@ -1,4 +1,5 @@
 /* Real private collector and frozen baseline; dead stripping excludes unused SDK paths. */
+#include <stdlib.h>
 #include "collect_probe.h"
 #include "../../../main/bsp_obd_dsp/espnow_link.c"
 #include "collect_reference.inc"
@@ -18,6 +19,16 @@ uint64_t signal_store_get_many(const int *slots, size_t count, int32_t *values)
 int signal_store_veh_count(void) { return probe_input->reported_vehicle_count; }
 int ui_sweep_get_step(void) { return probe_input->sweep; }
 int ui_intro_get_step(void) { return probe_input->intro; }
+
+/* AddressSanitizer keeps the SkyHub callbacks that dead stripping removes
+ * otherwise. The collector never reaches them. */
+bool signal_store_is_local(int slot) { (void)slot; abort(); }
+bool signal_store_set(int slot, int32_t internal) { (void)slot; (void)internal; abort(); }
+void signal_store_set_many(const int *slots, const int32_t *values, size_t count)
+{ (void)slots; (void)values; (void)count; abort(); }
+void signal_store_invalidate(int slot) { (void)slot; abort(); }
+void signal_store_invalidate_many(const int *slots, size_t count) { (void)slots; (void)count; abort(); }
+int signal_store_slot_by_id(uint16_t num_id) { (void)num_id; abort(); }
 
 void collect_probe_current(const collect_input_t *input, espnow_snapshot_t *out)
 {

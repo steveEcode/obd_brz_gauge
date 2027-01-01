@@ -129,7 +129,7 @@ foreach(t test_video_player_wait test_video_player_stats)
         _POSIX_C_SOURCE=200809L "VP_TEST_SOURCE=\"${MH_PLAYER_SOURCE}\""
         "VP_RUNTIME_SOURCE=\"${MH_RUNTIME_SOURCE}\"")
     target_compile_options(${t} PRIVATE ${MH_WARN})
-    target_link_libraries(${t} PRIVATE media_core)
+    target_link_libraries(${t} PRIVATE media_core m)
 endforeach()
 target_compile_definitions(test_video_player_stats PRIVATE CONFIG_OBD_PERF_STATS=1)
 add_test(NAME media_video_player_wait COMMAND test_video_player_wait)

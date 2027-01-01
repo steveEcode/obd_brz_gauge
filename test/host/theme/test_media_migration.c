@@ -68,7 +68,8 @@ esp_err_t storage_copy_flash_to_sd(uint32_t addr,uint32_t len,const char *dst,ui
     (void)len; TH_CHECK(depth>0); copies++;
     if (addr==theme.address) { TH_CHECK(strstr(dst,"/legacy/theme.bin")!=NULL); theme_exists=true; }
     else { TH_CHECK(addr==boot.address && !strcmp(dst,SD_BOOT_LEGACY)); boot_exists=true; }
-    if (crc) *crc=theme_crc; return ESP_OK;
+    if (crc) *crc=theme_crc;
+    return ESP_OK;
 }
 esp_err_t storage_bootmedia_probe(uint32_t addr,uint32_t avail,uint32_t *len,uint32_t *crc)
 {
